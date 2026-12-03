@@ -32,12 +32,87 @@
 <main>
 
   <section class="screen" id="s-landing">
-    <div class="hero">
-      <div class="hero-center">
-        <h1>Aprende Unity</h1>
-        <button class="pill pill-lg" data-go="registro">Regístrate</button>
+    <header class="lp-head">
+      <button class="pill lp-reg" id="lp-reg" data-go="registro">Regístrate</button>
+      <button class="pill" id="lp-login" data-go="login">Inicia sesión</button>
+      <button class="pill" id="lp-mis" data-go="home" hidden>Mis proyectos</button>
+    </header>
+
+    <div class="hero" id="hero">
+      <nav class="lp-menu" aria-label="Secciones">
+        <ul>
+          <li><button type="button" data-scroll="ofrecemos">Qué ofrecemos</button></li>
+          <li><button type="button" data-scroll="suscripciones">Suscripciones</button></li>
+          <li><button type="button" data-scroll="noticias">Noticias</button></li>
+          <li><button type="button" data-scroll="contacto">Contacto</button></li>
+          <li><button type="button" data-scroll="foro">Foro</button></li>
+        </ul>
+      </nav>
+      <div class="hero-main">
+        <div class="hero-center">
+          <h1>Aprende Unity</h1>
+          <button class="pill pill-lg" data-go="registro">Regístrate</button>
+        </div>
+        <button class="scrolldown" data-scroll="ofrecemos" aria-label="Siguiente sección"></button>
       </div>
-      <button class="scrolldown" id="scrolldown" aria-label="Ver el foro"></button>
+    </div>
+
+    <div class="lp-sec" id="ofrecemos">
+      <div class="lp-inner lp-about">
+        <div class="lp-text">
+          <p>CommUnity ofrece cursos prácticos enfocados al desarrollo de videojuegos. En cada proyecto se desarrolla un videojuego desde cero, incluyendo programación, audio y arte.</p>
+          <p>Puedes construir tu perfil completando proyectos. En nuestro foro podrás hablar con otros estudiantes, revisar sus perfiles, recibir feedback o presentar tu propio proyecto.</p>
+        </div>
+        <figure class="lp-shot"><img src="imgs/unity.webp" alt="Editor de Unity con una escena 2D de bosque"></figure>
+      </div>
+      <button class="scrolldown sm" data-scroll="suscripciones" aria-label="Siguiente sección"></button>
+    </div>
+
+    <div class="lp-sec" id="suscripciones">
+      <div class="lp-inner">
+        <p class="lp-lead">Puedes unirte a CommUnity por medio de una suscripción mensual. Al momento de cancelar tu suscripción, tu perfil no se borrará.</p>
+        <article class="plan">
+          <h3>Inicial</h3>
+          <p class="plan-price"><b>20 soles</b><span>/mes</span></p>
+          <button class="plan-btn" data-go="registro">Empezar ahora</button>
+          <ul>
+            <li>Acceso a todos los módulos</li>
+          </ul>
+        </article>
+      </div>
+      <button class="scrolldown sm" data-scroll="noticias" aria-label="Siguiente sección"></button>
+    </div>
+
+    <div class="lp-sec" id="noticias">
+      <div class="lp-inner lp-news">
+        <article>
+          <h3>Actualización del 22/10/26 | Versión 1.0</h3>
+          <p>Se ha agregado el primer proyecto del sitio. Ya puedes crear una cuenta y empezar a aprender.</p>
+        </article>
+        <article>
+          <h3>Actualización del 20/10/26 | Página de inicio</h3>
+          <p>Se ha terminado la página de inicio. Ahora puedes buscarnos en Google y conocer más sobre nuestro proyecto, CommUnity. Gracias a todos por apoyarnos, solo falta agregar algunos detalles.</p>
+        </article>
+        <a class="lp-more" href="#noticias" data-soon>Click aquí para ir a la página de actualizaciones</a>
+      </div>
+      <button class="scrolldown sm" data-scroll="contacto" aria-label="Siguiente sección"></button>
+    </div>
+
+    <div class="lp-sec" id="contacto">
+      <div class="lp-inner lp-contact">
+        <p class="lp-lead">¿Tienes algún comentario, duda u opinión sobre CommUnity?<br>Queremos mejorar.</p>
+        <ul class="clinks one"><li><a href="#contacto" data-soon>Correo</a></li></ul>
+        <p class="lp-lead">Síguenos en nuestras redes</p>
+        <ul class="clinks three">
+          <li><a href="#contacto" data-soon>Instagram</a></li>
+          <li><a href="#contacto" data-soon>Facebook</a></li>
+          <li><a href="#contacto" data-soon>Twitter</a></li>
+        </ul>
+        <figure class="lp-keys"><img src="imgs/teclado.png" alt="Teclado de computadora"></figure>
+        <p class="lp-lead">Colaboraciones, publicidad, donaciones, etc.</p>
+        <ul class="clinks one"><li><a href="#contacto" data-soon>Correo para empresas</a></li></ul>
+      </div>
+      <button class="scrolldown sm" data-scroll="foro" aria-label="Siguiente sección"></button>
     </div>
 
     <div class="foro-home" id="foro">
@@ -74,11 +149,8 @@
         <h1 class="page-head">Proyectos</h1>
 
         <div class="proj-row">
-          <p class="proj-label"><b>Snake Game</b> <span>1/6 Módulos completados</span></p>
-          <div class="track">
-            <i class="node on"></i><i class="node"></i><i class="node"></i>
-            <i class="node"></i><i class="node"></i><i class="node"></i>
-          </div>
+          <p class="proj-label"><b>Snake Game</b> <span id="prog-snake-label">0/6 Módulos completados</span></p>
+          <div class="track" id="prog-snake-track"></div>
         </div>
 
         <div class="proj-row">
@@ -117,8 +189,9 @@
     <div class="proj-header">
       <div class="proj-sprite"><img id="proj-cover" src="imgs/snakeoriginal.png" alt=""></div>
       <div class="proj-headtext">
-        <h1><span id="proj-title">Snake Game</span> <span class="tasks" id="proj-tasks">1/6 tareas completadas</span></h1>
+        <h1><span id="proj-title">Snake Game</span> <span class="tasks" id="proj-tasks">0/6 tareas completadas</span></h1>
         <p class="sub" id="proj-sub">Nivel 1 - 6 módulos</p>
+        <div class="proj-bar" aria-hidden="true"><i id="proj-bar-fill"></i></div>
       </div>
     </div>
     <div class="proj-layout">
@@ -130,6 +203,7 @@
           <p class="mod-kicker" id="mod-kicker">Módulo Diseño:</p>
           <h2 id="mod-title">Snake Game</h2>
           <div id="mod-content"></div>
+          <div class="mod-next" id="mod-next"></div>
         </div>
         <figure class="mod-shot"><img id="mod-shot-img" src="imgs/image_8.png" alt=""></figure>
       </div>
@@ -190,7 +264,7 @@
     </div>
 
     <div class="profile-projects">
-      <button type="button" data-go="proyecto">Proyecto actual <em>Snake Game · 1/6 tareas</em></button>
+      <button type="button" data-go="proyecto">Proyecto actual <em id="perfil-tasks">Snake Game · 0/6 tareas</em></button>
       <div class="pp-off">Proyecto secundario <em>Plataformas 2D · en desarrollo</em></div>
     </div>
 

@@ -5,7 +5,7 @@
   var IMG_WIP = "imgs/WIP_allmode.png";
 
   var PROJECTS = [
-    { name: "Snake Game", level: "Nivel 1", modules: "6 módulos", tasks: "1/6 tareas completadas", img: IMG_SNAKE, wip: false },
+    { name: "Snake Game", level: "Nivel 1", modules: "6 módulos", img: IMG_SNAKE, wip: false },
     { name: "Snake", level: "Nivel 1", modules: "3 módulos", tasks: "", img: IMG_WIP, wip: true },
     { name: "Plataformas 2D", level: "Nivel 2", modules: "5 módulos", tasks: "", img: IMG_WIP, wip: true },
     { name: "Tetris", level: "Nivel 3", modules: "7 módulos", tasks: "", img: IMG_WIP, wip: true },
@@ -233,10 +233,23 @@
     }
   ];
 
-  var state = { logged: false, user: "Usuario276", module: 0, cat: 0 };
+  var SAVE_KEY = "aprende-unity-snake-progreso";
+
+  function loadDone() {
+    try {
+      var n = parseInt(window.localStorage.getItem(SAVE_KEY), 10);
+      return n >= 0 && n <= 6 ? n : 0;
+    } catch (err) { return 0; }
+  }
+
+  function saveDone() {
+    try { window.localStorage.setItem(SAVE_KEY, String(state.done)); } catch (err) { /* sin almacenamiento */ }
+  }
+
+  var state = { logged: false, user: "Usuario276", module: 0, cat: 0, done: loadDone() };
 
   var SCREENS = ["landing", "home", "progreso", "proyecto", "login", "registro", "perfil"];
-  var NAV_HIDDEN = ["login", "registro", "perfil", "proyecto"];
+  var NAV_HIDDEN = ["landing", "login", "registro", "perfil", "proyecto"];
   var LOCKED = ["home", "progreso", "proyecto", "perfil"];
   var NAV_FOR = { home: "nav-proyectos", progreso: "nav-progreso" };
 
@@ -263,6 +276,9 @@
     state.logged = on;
     if (name) state.user = name;
     el("btn-login-top").hidden = on;
+    el("lp-login").hidden = on;
+    el("lp-reg").hidden = on;
+    el("lp-mis").hidden = !on;
     el("chip-user").hidden = !on;
     el("chip-name").textContent = state.user;
     el("perfil-name").textContent = state.user;
@@ -282,18 +298,73 @@
     }).join("");
   }
 
+  function currentModule() {
+    return Math.min(state.done, MODULES.length - 1);
+  }
+
   function renderModules() {
     var host = el("modules");
     host.innerHTML = '<button class="mod back" data-go="home">◀ Volver a proyectos</button>';
     MODULES.forEach(function (m, i) {
       var b = document.createElement("button");
+      var locked = i > state.done;
+      var status = i < state.done ? "done" : locked ? "locked" : "open";
       b.type = "button";
-      b.className = "mod m" + (i + 1);
-      b.textContent = m.name;
-      b.setAttribute("data-mod", i);
+      b.className = "mod m" + (i + 1) + " is-" + status;
+      b.innerHTML = '<span class="mod-name">' + m.name + "</span>" +
+        '<span class="mod-state" aria-hidden="true"></span>';
+      b.setAttribute("aria-label", m.name.replace(":", "") +
+        (status === "done" ? ", completado" : locked ? ", bloqueado" : ", en curso"));
+      if (locked) b.disabled = true;
+      else b.setAttribute("data-mod", i);
       if (i === state.module) b.setAttribute("aria-current", "true");
       host.appendChild(b);
     });
+  }
+
+  function renderNext() {
+    var i = state.module;
+    var last = i === MODULES.length - 1;
+    var html;
+    if (i === state.done) {
+      html = '<button type="button" class="pill mod-continue" data-continue="1">' +
+        (last ? "Completar proyecto ✓" : "Continuar ▶") + "</button>" +
+        '<p class="mod-next-note">' +
+        (last ? "Termina el último módulo para completar Snake Game." :
+          "Al continuar se marca este módulo como completado y se desbloquea " + MODULES[i + 1].name.replace(":", "") + ".") +
+        "</p>";
+    } else if (!last) {
+      html = '<button type="button" class="pill mod-continue" data-mod="' + (i + 1) + '">Siguiente módulo ▶</button>' +
+        '<p class="mod-next-note">Ya completaste este módulo.</p>';
+    } else {
+      html = '<p class="mod-finished">¡Proyecto completado! Terminaste los 6 módulos de Snake Game.</p>' +
+        '<button type="button" class="mod-reset" data-reset="1">Reiniciar progreso</button>';
+    }
+    el("mod-next").innerHTML = html;
+  }
+
+  function renderProgress() {
+    var total = MODULES.length;
+    var pct = Math.round(state.done / total * 100);
+    el("proj-tasks").textContent = state.done + "/" + total + " tareas completadas";
+    el("proj-bar-fill").style.width = pct + "%";
+    el("prog-snake-label").textContent = state.done + "/" + total + " Módulos completados";
+    el("perfil-tasks").textContent = "Snake Game · " + state.done + "/" + total + " tareas";
+    var nodes = "";
+    for (var i = 0; i < total; i++) nodes += '<i class="node' + (i < state.done ? " on" : "") + '"></i>';
+    el("prog-snake-track").innerHTML = nodes;
+  }
+
+  function completeModule() {
+    var i = state.module;
+    if (i !== state.done) return;
+    state.done = Math.min(i + 1, MODULES.length);
+    saveDone();
+    renderProgress();
+    if (i < MODULES.length - 1) state.module = i + 1;
+    renderModuleBody(true);
+    var unlocked = el("modules").querySelector('[data-mod="' + state.module + '"]');
+    if (unlocked && state.module !== i) unlocked.classList.add("just-unlocked");
   }
 
   function blocksHtml(blocks) {
@@ -310,7 +381,7 @@
     }).join("");
   }
 
-  function renderModuleBody() {
+  function renderModuleBody(scrollUp) {
     var m = MODULES[state.module];
     el("mod-kicker").textContent = m.name;
     el("mod-title").textContent = m.title;
@@ -318,12 +389,14 @@
     el("mod-shot-img").src = m.img;
     el("mod-shot-img").alt = m.name + " " + m.title;
     renderModules();
+    renderNext();
+    if (scrollUp && window.scrollY > 0) window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function renderProject() {
     var p = PROJECTS[0];
     el("proj-title").textContent = p.name;
-    el("proj-tasks").textContent = p.tasks;
+    renderProgress();
     el("proj-sub").textContent = p.level + " - " + p.modules;
     el("proj-cover").src = p.img;
     renderModuleBody();
@@ -361,16 +434,41 @@
   }
 
   document.addEventListener("click", function (e) {
-    var t = e.target.closest("[data-go],[data-mod],[data-cat],[data-foro]");
+    var t = e.target.closest("[data-go],[data-mod],[data-cat],[data-foro],[data-scroll],[data-soon],[data-continue],[data-reset]");
     if (!t) return;
+
+    if (t.hasAttribute("data-continue")) {
+      completeModule();
+      return;
+    }
+    if (t.hasAttribute("data-reset")) {
+      state.done = 0;
+      state.module = 0;
+      saveDone();
+      renderProgress();
+      renderModuleBody(true);
+      return;
+    }
+
+    if (t.hasAttribute("data-soon")) {
+      e.preventDefault();
+      return;
+    }
+    if (t.hasAttribute("data-scroll")) {
+      var dest = el(t.getAttribute("data-scroll"));
+      if (dest) dest.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
 
     if (t.hasAttribute("data-foro")) {
       irAlForo();
       return;
     }
     if (t.hasAttribute("data-mod")) {
-      state.module = parseInt(t.getAttribute("data-mod"), 10) || 0;
-      renderModuleBody();
+      var idx = parseInt(t.getAttribute("data-mod"), 10) || 0;
+      if (idx > state.done) return;
+      state.module = idx;
+      renderModuleBody(true);
       return;
     }
     if (t.hasAttribute("data-cat")) {
@@ -379,7 +477,7 @@
       return;
     }
     if (t.getAttribute("data-go") === "proyecto") {
-      state.module = 0;
+      state.module = currentModule();
       renderProject();
     }
     go(t.getAttribute("data-go"));
@@ -408,9 +506,11 @@
     b.disabled = true;
   });
 
-  el("scrolldown").addEventListener("click", function () {
-    el("foro").scrollIntoView({ behavior: "smooth", block: "start" });
-  });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      el("lp-reg").classList.toggle("off", entries[0].intersectionRatio >= 0.35);
+    }, { threshold: 0.35 }).observe(el("hero"));
+  }
 
   renderCards();
   renderForo();

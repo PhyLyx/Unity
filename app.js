@@ -51,7 +51,12 @@
         { s: "Paso 4: Implementar el sistema de puntuación" },
         { p: "Cada alimento recolectado deberá aumentar el puntaje del jugador. Este valor se actualizará en pantalla para mostrar su progreso durante la partida." },
         { h: "Resultado:" },
-        { p: "Un videojuego funcional en el que el jugador puede controlar la serpiente, recolectar alimentos, acumular puntos y experimentar las condiciones de derrota." }
+        { p: "Un videojuego funcional en el que el jugador puede controlar la serpiente, recolectar alimentos, acumular puntos y experimentar las condiciones de derrota." },
+        { link: {
+          text: "Video de apoyo para la programación:",
+          label: "Ver video en YouTube ▶",
+          url: "https://www.youtube.com/watch?v=EpelVrVmnaM"
+        } }
       ]
     },
     {
